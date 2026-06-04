@@ -7,7 +7,7 @@ jobs:
     container:
       image: zmkfirmware/zmk-build-arm:stable
     env:
-      ZMK_KEYBOARD_NAME: ${{ vars.ZMK_KEYBOARD_NAME || 'Caldera' }}
+      ZMK_KEYBOARD_NAME: ${{ vars.ZMK_KEYBOARD_NAME || 'AMF_ZMK' }}
     strategy:
       fail-fast: false
       matrix:

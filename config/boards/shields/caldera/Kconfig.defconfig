@@ -1,7 +1,7 @@
 if SHIELD_CALDERA_LEFT || SHIELD_CALDERA_RIGHT
 
 config ZMK_KEYBOARD_NAME
-    default "Caldera"
+    default "AMF_ZMK"
 
 endif
 

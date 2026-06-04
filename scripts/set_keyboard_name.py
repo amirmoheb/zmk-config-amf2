@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import re
 from pathlib import Path
 
 
@@ -12,16 +11,29 @@ TARGET = Path("config/boards/shields/caldera/Kconfig.defconfig")
 
 def update_keyboard_name(path: Path, keyboard_name: str) -> None:
     keyboard_name = keyboard_name.replace("\\", "\\\\").replace('"', '\\"')
-    text = path.read_text(encoding="utf-8")
-    updated = re.sub(
-        r'^(    default )"[^"]*"$',
-        rf'\1"{keyboard_name}"',
-        text,
-        flags=re.MULTILINE,
-    )
-    if updated == text:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    in_keyboard_name_block = False
+    updated = False
+
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+
+        if stripped == "config ZMK_KEYBOARD_NAME":
+            in_keyboard_name_block = True
+            continue
+
+        if in_keyboard_name_block and stripped.startswith("default "):
+            lines[index] = f'    default "{keyboard_name}"'
+            updated = True
+            break
+
+        if in_keyboard_name_block and stripped.startswith("config "):
+            break
+
+    if not updated:
         raise SystemExit(f"did not find CONFIG_ZMK_KEYBOARD_NAME in {path}")
-    path.write_text(updated, encoding="utf-8")
+
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
