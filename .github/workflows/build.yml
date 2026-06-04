@@ -3,42 +3,4 @@ on: [push, pull_request, workflow_dispatch]
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
-    container:
-      image: zmkfirmware/zmk-build-arm:stable
-    env:
-      ZMK_KEYBOARD_NAME: ${{ vars.ZMK_KEYBOARD_NAME || 'AMF_ZMK' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - board: nice_nano_v2
-            shield: caldera_left
-          - board: nice_nano_v2
-            shield: caldera_right
-          - board: nice_nano_v2
-            shield: settings_reset
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Apply keyboard name
-        run: python3 scripts/set_keyboard_name.py --name "${ZMK_KEYBOARD_NAME}"
-
-      - name: Create build directory
-        run: echo "build_dir=$(mktemp -d)" >> "$GITHUB_ENV"
-
-      - name: Initialize west workspace
-        run: west init -l "${GITHUB_WORKSPACE}/config"
-
-      - name: Update west modules
-        run: west update --fetch-opt=--filter=tree:0
-
-      - name: Export Zephyr environment
-        run: west zephyr-export
-
-      - name: Build ${{ matrix.shield }}
-        working-directory: ${{ github.workspace }}
-        run: >
-          west build -s zmk/app -d "${build_dir}" -b "${{ matrix.board }}"
-          -- -DZMK_CONFIG="${GITHUB_WORKSPACE}/config" -DZMK_EXTRA_MODULES="${GITHUB_WORKSPACE}" -DSHIELD="${{ matrix.shield }}"
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
